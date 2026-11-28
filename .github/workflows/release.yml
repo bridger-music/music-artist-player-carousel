@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build plugin zip
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p build/music-artist-player-carousel
+          rsync -a ./ build/music-artist-player-carousel/ \
+            --exclude .git \
+            --exclude .github \
+            --exclude build \
+            --exclude '*.zip' \
+            --exclude '.DS_Store'
+          cd build
+          zip -r "../music-artist-player-carousel-${version}.zip" music-artist-player-carousel
+          echo "Built music-artist-player-carousel-${version}.zip"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: music-artist-player-carousel-*.zip
+          generate_release_notes: true

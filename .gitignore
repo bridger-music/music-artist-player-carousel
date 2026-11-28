@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Build artefacts
+*.zip
+build/
+
+# Editors
+.vscode/
+.idea/
+*.code-workspace
+
+# Logs
+*.log
+error_log

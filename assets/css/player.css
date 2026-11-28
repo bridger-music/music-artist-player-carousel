@@ -1,0 +1,1372 @@
+/**
+ * Music Artist Player & Carousel — frontend styles.
+ *
+ * Self-contained and theme-independent. Everything is scoped under .mapc-player
+ * and driven by a handful of CSS custom properties so it can be themed without
+ * touching the markup.
+ */
+
+.mapc-player {
+	--mapc-accent: #e2378b;
+	--mapc-accent-contrast: #ffffff;
+	--mapc-bg: #101014;
+	--mapc-panel: #17171d;
+	--mapc-text: #f5f5f7;
+	--mapc-muted: #a1a1ac;
+	--mapc-radius: 16px;
+	--mapc-cover-radius: 12px;
+	--mapc-gap: 20px;
+	--mapc-slide-w: 58%;
+	--mapc-peek: 21%;
+	--mapc-carousel-gap: 12px;
+
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 24px;
+	background: var(--mapc-bg);
+	color: var(--mapc-text);
+	border-radius: var(--mapc-radius);
+	font-family: var(--mapc-font, inherit);
+	line-height: 1.4;
+	-webkit-font-smoothing: antialiased;
+	container-type: inline-size;
+}
+
+.mapc-player *,
+.mapc-player *::before,
+.mapc-player *::after {
+	box-sizing: border-box;
+}
+
+.mapc-player--empty {
+	background: transparent;
+	color: inherit;
+	border: 1px dashed currentColor;
+	padding: 16px;
+}
+
+/*
+ * Layout only — deliberately no font-family/size/weight/colour here, so the
+ * theme's own heading styles (h1/h2/h3) apply. The Playlist title settings,
+ * when set, are emitted as an inline style on the element.
+ */
+.mapc-player__heading {
+	margin: 0 0 16px;
+	text-align: left;
+}
+
+.mapc-noscript {
+	margin: 0;
+	padding-left: 20px;
+	color: var(--mapc-text);
+}
+
+/* ------------------------------------------------------------------ *
+ * Layout
+ * ------------------------------------------------------------------ */
+
+.mapc-player__app {
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	gap: var(--mapc-gap);
+	align-items: center;
+}
+
+/* ------------------------------------------------------------------ *
+ * Carousel
+ * ------------------------------------------------------------------ */
+
+.mapc-carousel {
+	position: relative;
+	padding: 24px 0;
+	overflow: hidden;
+	user-select: none;
+	touch-action: pan-y;
+}
+
+.mapc-stage {
+	position: relative;
+	overflow: hidden;
+}
+
+.mapc-track {
+	display: flex;
+	gap: var(--mapc-carousel-gap, 18px);
+	transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: transform;
+}
+
+.mapc-slide {
+	position: relative;
+	flex: 0 0 var(--mapc-slide-w, 72%);
+	opacity: 0.45;
+	transition: opacity 0.45s ease;
+	pointer-events: none;
+}
+
+.mapc-slide.is-active {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* Little waveform under the cover — fills with progress, animates when playing. */
+.mapc-waveform {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 2px;
+	height: 38px;
+	margin: 16px auto 0;
+	padding: 0 2px;
+	cursor: pointer;
+}
+
+.mapc-waveform__bar {
+	flex: 1 1 0;
+	min-width: 2px;
+	max-width: 6px;
+	height: 25%;
+	border-radius: 2px;
+	background: var(--mapc-muted);
+	opacity: 0.3;
+	transform-origin: bottom center;
+	transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.mapc-waveform__bar.is-played {
+	background: var(--mapc-accent);
+	opacity: 1;
+}
+
+.mapc-waveform.is-playing .mapc-waveform__bar {
+	animation: mapc-wave 0.9s ease-in-out infinite;
+}
+
+@keyframes mapc-wave {
+	0%,
+	100% {
+		transform: scaleY(1);
+	}
+	50% {
+		transform: scaleY(0.55);
+	}
+}
+
+/* The source's own player bar (SoundCloud widget / native audio controls). */
+.mapc-sourcebar {
+	width: 100%;
+	margin: 14px auto 0;
+}
+
+.mapc-sourcebar:empty {
+	display: none;
+}
+
+.mapc-sourcebar audio {
+	display: block;
+	width: 100%;
+	height: 40px;
+}
+
+.mapc-sourcebar iframe {
+	display: block;
+	width: 100%;
+	border: 0;
+	border-radius: var(--mapc-cover-radius);
+}
+
+/* YouTube video player (used as an audio source). */
+.mapc-youtube {
+	width: 100%;
+	height: 240px;
+	border-radius: var(--mapc-cover-radius);
+	overflow: hidden;
+	background: #000;
+}
+
+.mapc-youtube iframe {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+/* YouTube audio-only: the IFrame player has to stay in the DOM *and* rendered
+   (display:none makes YouTube pause), so it is parked off-screen and the
+   source bar collapses — leaving the cover art and waveform visible. */
+.mapc-sourcebar--audio-only {
+	height: 0;
+	margin: 0;
+	overflow: hidden;
+}
+
+.mapc-youtube--audio-only,
+.mapc-youtube--audio-only iframe {
+	position: absolute !important;
+	left: -9999px !important;
+	top: 0 !important;
+	width: 1px !important;
+	height: 1px !important;
+	opacity: 0 !important;
+	pointer-events: none;
+}
+
+/* Share button + inline popup. */
+.mapc-share {
+	position: relative;
+	align-self: flex-start;
+}
+
+.mapc-share__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 16px;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--mapc-text);
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 0.15s ease;
+}
+
+.mapc-share__button:hover,
+.mapc-share__button:focus-visible {
+	border-color: var(--mapc-accent);
+	outline: none;
+}
+
+.mapc-share__icon {
+	font-size: 1rem;
+	line-height: 1;
+}
+
+.mapc-share__popup {
+	position: absolute;
+	left: 0;
+	bottom: calc(100% + 8px);
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	min-width: 170px;
+	padding: 6px;
+	background: var(--mapc-panel, #17171d);
+	border: 1px solid rgba(128, 128, 128, 0.3);
+	border-radius: 10px;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.mapc-share__popup[hidden] {
+	display: none;
+}
+
+.mapc-share__item {
+	display: block;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--mapc-text);
+	font: inherit;
+	font-size: 0.85rem;
+	text-align: left;
+	cursor: pointer;
+}
+
+.mapc-share__item:hover,
+.mapc-share__item:focus-visible {
+	background: rgba(128, 128, 128, 0.15);
+	outline: none;
+}
+
+/* Button designer (applies to share, playlist pills and link buttons). */
+.mapc-share__button,
+.mapc-playlist__buy,
+.mapc-links a {
+	border-radius: var(--mapc-btn-radius, 999px);
+	color: var(--mapc-btn-text, inherit);
+	border-color: var(--mapc-btn-border, rgba(128, 128, 128, 0.4));
+	font-family: var(--mapc-btn-font, inherit);
+}
+
+.mapc-share__button,
+.mapc-playlist__buy {
+	padding: var(--mapc-btn-pad, 9px 16px);
+}
+
+.mapc-btn-linkonly .mapc-share__button,
+.mapc-btn-linkonly .mapc-playlist__buy {
+	background: transparent;
+	border-color: transparent;
+	padding: 2px 0;
+}
+
+.mapc-links a {
+	color: var(--mapc-btn-border, var(--mapc-text));
+}
+
+.mapc-btn-solid .mapc-share__button,
+.mapc-btn-solid .mapc-playlist__buy,
+.mapc-btn-solid .mapc-links a {
+	background: var(--mapc-btn-bg, var(--mapc-accent));
+	border-color: transparent;
+	color: var(--mapc-btn-text, var(--mapc-accent-contrast));
+}
+
+.mapc-btn-plain .mapc-share__button,
+.mapc-btn-plain .mapc-playlist__buy,
+.mapc-btn-plain .mapc-links a {
+	background: transparent;
+	border-color: transparent;
+}
+
+/* Share button typography (Settings -> Share button). Kept last so it wins over
+   the shared button styles above. */
+.mapc-share .mapc-share__button {
+	color: var(--mapc-share-color, var(--mapc-btn-text, var(--mapc-text)));
+	font-family: var(--mapc-share-font, var(--mapc-btn-font, inherit));
+	font-size: var(--mapc-share-size, 0.85rem);
+}
+
+/* Mixtape cues. */
+.mapc-cue {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mapc-cue__button {
+	flex: 1 1 auto;
+}
+
+.mapc-cues .mapc-cue__button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--mapc-text);
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+}
+
+.mapc-cues .mapc-cue__button:hover,
+.mapc-cues .mapc-cue__button:focus-visible {
+	background: rgba(128, 128, 128, 0.15);
+	outline: none;
+}
+
+.mapc-cues .mapc-cue.is-active .mapc-cue__button {
+	background: rgba(128, 128, 128, 0.22);
+}
+
+.mapc-cue__time {
+	flex: 0 0 auto;
+	min-width: 46px;
+	font-variant-numeric: tabular-nums;
+	color: var(--mapc-muted);
+	font-size: 0.8rem;
+}
+
+.mapc-cue.is-active .mapc-cue__time {
+	color: var(--mapc-accent);
+}
+
+.mapc-cue__label {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.mapc-cue__title {
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.mapc-cue__artist {
+	font-size: 0.78rem;
+	color: var(--mapc-muted);
+}
+
+.mapc-dock__share {
+	flex: 0 0 auto;
+}
+
+/* Playlist under the play bar — click a track to move the carousel to it. */
+.mapc-playlist {
+	list-style: none;
+	margin: 16px 0 0;
+	padding: 0;
+	max-height: 280px;
+	overflow-y: auto;
+}
+
+.mapc-playlist__item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+
+/* Per-track share icon in a playlist row, ahead of the thumbnail/number. */
+.mapc-playlist__item > .mapc-share--track {
+	flex: 0 0 auto;
+	/* The base .mapc-share rule pins itself to the top; centre it on the row
+	   so it lines up with the cover art thumbnail. */
+	align-self: center;
+}
+
+.mapc-share__button--icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	border: 0;
+	background: transparent;
+	color: var(--mapc-muted);
+	line-height: 1;
+	cursor: pointer;
+}
+
+.mapc-share__button--icon:hover,
+.mapc-share__button--icon:focus-visible {
+	color: var(--mapc-accent);
+	outline: none;
+}
+
+.mapc-share--track .mapc-share__icon {
+	font-size: 0.95rem;
+}
+
+.mapc-playlist__button {
+	flex: 1 1 auto;
+}
+
+.mapc-playlist__button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--mapc-text);
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+	transition: background 0.15s ease;
+}
+
+.mapc-playlist__button:hover,
+.mapc-playlist__button:focus-visible {
+	background: rgba(128, 128, 128, 0.15);
+	outline: none;
+}
+
+.mapc-playlist__item.is-active .mapc-playlist__button {
+	background: rgba(128, 128, 128, 0.22);
+}
+
+.mapc-playlist__index {
+	flex: 0 0 auto;
+	width: 22px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--mapc-muted);
+	font-size: 0.8rem;
+}
+
+.mapc-playlist__thumb {
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	border-radius: 6px;
+	object-fit: cover;
+	background: rgba(128, 128, 128, 0.2);
+}
+
+.mapc-playlist__item.is-active .mapc-playlist__index {
+	color: var(--mapc-accent);
+}
+
+.mapc-playlist__label {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.mapc-playlist__title {
+	font-family: var(--mapc-pl-title-font, inherit);
+	font-size: var(--mapc-pl-title-size, inherit);
+	color: var(--mapc-pl-title-color, inherit);
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.mapc-playlist__titlerow {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.mapc-playlist__preview {
+	flex: 0 0 auto;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: rgba(128, 128, 128, 0.2);
+	color: var(--mapc-accent);
+	font-size: 0.6rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.mapc-playlist__artist {
+	font-family: var(--mapc-pl-artist-font, inherit);
+	font-size: var(--mapc-pl-artist-size, inherit);
+	color: var(--mapc-pl-artist-color, inherit);
+}
+
+.mapc-playlist__buy {
+	flex: 0 0 auto;
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	color: var(--mapc-accent);
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mapc-playlist__buy:hover,
+.mapc-playlist__buy:focus-visible {
+	background: rgba(128, 128, 128, 0.15);
+	border-color: var(--mapc-accent);
+}
+
+/* ------------------------------------------------------------------ *
+ * Collections grid (albums overview)
+ * ------------------------------------------------------------------ */
+
+.mapc-collections {
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+.mapc-collections__heading {
+	margin: 0 0 16px;
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+.mapc-collections__grid {
+	display: grid;
+	grid-template-columns: repeat(var(--mapc-cols, 4), minmax(0, 1fr));
+	gap: 18px;
+}
+
+.mapc-collection {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+	color: inherit;
+}
+
+.mapc-collection__art {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	border-radius: 12px;
+	overflow: hidden;
+	background: rgba(128, 128, 128, 0.15);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+	transition: transform 0.15s ease;
+}
+
+.mapc-collection:hover .mapc-collection__art,
+.mapc-collection:focus-visible .mapc-collection__art {
+	transform: translateY(-2px);
+	outline: none;
+}
+
+.mapc-collection__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.mapc-collection__placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	font-size: 2rem;
+	color: #999;
+}
+
+.mapc-collection__title {
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.mapc-collection__count {
+	font-size: 0.78rem;
+	color: #888;
+}
+
+.mapc-collection.is-active .mapc-collection__art {
+	outline: 3px solid var(--mapc-accent, #e2378b);
+	outline-offset: 2px;
+}
+
+.mapc-collections__player {
+	margin-top: 24px;
+}
+
+.mapc-albums__featured {
+	margin-top: 0;
+	margin-bottom: 28px;
+}
+
+.mapc-collection-panel[hidden] {
+	display: none;
+}
+
+@media (max-width: 780px) {
+	.mapc-collections__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.mapc-slide img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	object-fit: cover;
+	border-radius: var(--mapc-cover-radius);
+	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+	background: #222;
+}
+
+.mapc-slide__placeholder {
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	border-radius: var(--mapc-cover-radius);
+	background: linear-gradient(135deg, #2a2a33, #1a1a20);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--mapc-muted);
+	font-size: 2.5rem;
+	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Cover shape: rectangle (16:9). Crops the artwork to a landscape frame. */
+.mapc-cover-rectangle .mapc-slide img,
+.mapc-cover-rectangle .mapc-slide__placeholder {
+	aspect-ratio: 16 / 9;
+}
+
+/* Cover-art-only mode: the shortcode shows just the carousel and its play button. */
+.mapc-mode-cover {
+	background: transparent;
+	padding: 0;
+	border-radius: 0;
+	/* Transparent background — use page-friendly text colours. */
+	--mapc-text: #1d2327;
+	--mapc-muted: #646970;
+	--mapc-panel: #ffffff;
+}
+
+.mapc-mode-cover .mapc-player__app {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+}
+
+.mapc-mode-cover .mapc-carousel {
+	width: 100%;
+	max-width: 620px;
+	margin: 0 auto;
+}
+
+.mapc-mode-cover .mapc-body,
+.mapc-mode-cover .mapc-dots {
+	display: none;
+}
+
+/* Cover-only: the title sits centred above the artwork. */
+.mapc-mode-cover .mapc-player__heading {
+	margin: 0 0 16px;
+	text-align: center;
+}
+
+/* Nothing but the artwork — no embed iframe. */
+.mapc-mode-cover .mapc-embed {
+	display: none !important;
+}
+
+.mapc-mode-cover .mapc-cover-play {
+	display: flex;
+}
+
+.mapc-nav {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 5;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.12);
+	color: var(--mapc-text);
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background 0.2s ease, transform 0.2s ease;
+	backdrop-filter: blur(6px);
+}
+
+.mapc-nav:hover,
+.mapc-nav:focus-visible {
+	background: var(--mapc-accent);
+	color: var(--mapc-accent-contrast);
+	outline: none;
+}
+
+/* Arrows sit over the peeking next / previous cover, centred in the peek area. */
+.mapc-nav--prev {
+	left: calc(var(--mapc-peek, 21%) / 2);
+	transform: translate(-50%, -50%);
+}
+
+.mapc-nav--next {
+	right: calc(var(--mapc-peek, 21%) / 2);
+	transform: translate(50%, -50%);
+}
+
+.mapc-nav[disabled] {
+	opacity: 0.35;
+	cursor: default;
+}
+
+/* ------------------------------------------------------------------ *
+ * Meta + controls
+ * ------------------------------------------------------------------ */
+
+.mapc-body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.mapc-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.mapc-release {
+	margin: 0;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--mapc-accent);
+	font-weight: 600;
+}
+
+/*
+ * Layout only — no font-family/size/weight/colour, so the theme's own heading
+ * and paragraph styles apply. The Typography settings are applied as an inline
+ * style by the player when they are filled in.
+ */
+.mapc-title {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.mapc-artist {
+	margin: 0;
+}
+
+.mapc-desc {
+	margin: 0;
+	font-size: 0.9rem;
+	color: var(--mapc-muted);
+}
+
+.mapc-preview {
+	align-self: flex-start;
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: rgba(226, 55, 139, 0.16);
+	color: var(--mapc-accent);
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.mapc-preview[hidden] {
+	display: none;
+}
+
+.mapc-controls {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+/* Play button sizing (driven by the size setting). */
+.mapc-size-small {
+	--mapc-play-size: 44px;
+	--mapc-play-icon: 14px;
+}
+
+.mapc-size-medium {
+	--mapc-play-size: 58px;
+	--mapc-play-icon: 20px;
+}
+
+.mapc-size-large {
+	--mapc-play-size: 80px;
+	--mapc-play-icon: 30px;
+}
+
+.mapc-play,
+.mapc-cover-play {
+	flex: 0 0 auto;
+	width: var(--mapc-play-size, 58px);
+	height: var(--mapc-play-size, 58px);
+	border: 0;
+	border-radius: 50%;
+	background: var(--mapc-accent);
+	color: var(--mapc-accent-contrast);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mapc-shape-plain .mapc-play,
+.mapc-shape-plain .mapc-cover-play {
+	background: transparent;
+	border-radius: 0;
+	box-shadow: none;
+	color: var(--mapc-accent);
+}
+
+.mapc-play:hover,
+.mapc-play:focus-visible {
+	transform: scale(1.05);
+	filter: brightness(1.08);
+	outline: none;
+}
+
+/* The cover play button is absolutely centred, so its hover transform must
+   keep the translate or it jumps to the corner. */
+.mapc-cover-play:hover,
+.mapc-cover-play:focus-visible {
+	transform: translate(-50%, -50%) scale(1.05);
+	filter: brightness(1.08);
+	outline: none;
+}
+
+.mapc-play[disabled] {
+	opacity: 0.5;
+	cursor: default;
+	transform: none;
+}
+
+.mapc-cover-play[disabled] {
+	opacity: 0.5;
+	cursor: default;
+	transform: translate(-50%, -50%);
+}
+
+.mapc-play__icon {
+	position: relative;
+	width: 0;
+	height: 0;
+	border-style: solid;
+	border-width: calc(var(--mapc-play-icon, 20px) * 0.5) 0 calc(var(--mapc-play-icon, 20px) * 0.5) calc(var(--mapc-play-icon, 20px) * 0.8);
+	border-color: transparent transparent transparent currentColor;
+	margin-left: calc(var(--mapc-play-icon, 20px) * 0.15);
+}
+
+.mapc-player.is-playing .mapc-play__icon,
+.mapc-dock.is-playing .mapc-play__icon {
+	width: var(--mapc-play-icon, 20px);
+	height: var(--mapc-play-icon, 20px);
+	border: 0;
+	margin-left: 0;
+	background: transparent;
+}
+
+.mapc-player.is-playing .mapc-play__icon::before,
+.mapc-player.is-playing .mapc-play__icon::after,
+.mapc-dock.is-playing .mapc-play__icon::before,
+.mapc-dock.is-playing .mapc-play__icon::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 30%;
+	background: currentColor;
+	border-radius: 1px;
+}
+
+.mapc-player.is-playing .mapc-play__icon::before,
+.mapc-dock.is-playing .mapc-play__icon::before {
+	left: 0;
+}
+
+.mapc-player.is-playing .mapc-play__icon::after,
+.mapc-dock.is-playing .mapc-play__icon::after {
+	right: 0;
+}
+
+/* Play button centred on the cover. */
+.mapc-cover-play {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 3;
+	box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+.mapc-shape-plain .mapc-cover-play {
+	filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+}
+
+.mapc-pos-cover .mapc-cover-play {
+	display: flex;
+}
+
+.mapc-pos-bar .mapc-cover-play {
+	display: none;
+}
+
+/* Jump back / forward. */
+.mapc-skip {
+	flex: 0 0 auto;
+	min-width: 44px;
+	height: 36px;
+	padding: 0 8px;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--mapc-text);
+	font-size: 0.75rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.mapc-skip:hover,
+.mapc-skip:focus-visible {
+	border-color: var(--mapc-accent);
+	color: var(--mapc-accent);
+	outline: none;
+}
+
+.mapc-skip[disabled] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* Respect the [hidden] attribute over the display rules above. */
+.mapc-player [hidden],
+.mapc-dock [hidden] {
+	display: none !important;
+}
+
+.mapc-progress {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.mapc-seek {
+	-webkit-appearance: none;
+	appearance: none;
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.15);
+	outline: none;
+	cursor: pointer;
+}
+
+.mapc-seek::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--mapc-accent);
+	border: 2px solid var(--mapc-bg);
+}
+
+.mapc-seek::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--mapc-bg);
+	border-radius: 50%;
+	background: var(--mapc-accent);
+}
+
+.mapc-volume {
+	-webkit-appearance: none;
+	appearance: none;
+	flex: 0 0 auto;
+	width: 80px;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.15);
+	outline: none;
+	cursor: pointer;
+}
+
+.mapc-volume::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--mapc-accent);
+	border: 2px solid var(--mapc-bg);
+}
+
+.mapc-volume::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--mapc-bg);
+	border-radius: 50%;
+	background: var(--mapc-accent);
+}
+
+.mapc-time {
+	margin-top: 0;
+	font-size: 0.75rem;
+	color: var(--mapc-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+
+.mapc-embed {
+	position: relative;
+	width: 100%;
+	border-radius: var(--mapc-cover-radius);
+	overflow: hidden;
+	background: #000;
+}
+
+.mapc-embed[hidden] {
+	display: none;
+}
+
+.mapc-embed iframe {
+	display: block;
+	width: 100%;
+	border: 0;
+}
+
+.mapc-embed--soundcloud iframe {
+	height: 166px;
+}
+
+.mapc-embed--audius iframe {
+	height: 160px;
+}
+
+.mapc-status {
+	font-size: 0.85rem;
+	color: var(--mapc-muted);
+}
+
+.mapc-buy {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	align-self: flex-start;
+	gap: 6px;
+	padding: 11px 22px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	background: var(--mapc-buy-bg, var(--mapc-accent));
+	color: var(--mapc-buy-color, var(--mapc-accent-contrast));
+	font-weight: 700;
+	font-size: 0.9rem;
+	text-decoration: none;
+	transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mapc-buy:hover,
+.mapc-buy:focus-visible {
+	transform: translateY(-1px);
+	filter: brightness(1.08);
+	color: var(--mapc-buy-color, var(--mapc-accent-contrast));
+	outline: none;
+}
+
+.mapc-buy[hidden] {
+	display: none;
+}
+
+/* Buy button inherits the theme's colours. */
+.mapc-buy-inherit .mapc-buy {
+	background: transparent;
+	color: inherit;
+	border-color: currentColor;
+}
+
+.mapc-buy-inherit .mapc-playlist__buy {
+	background: transparent;
+	color: inherit;
+	border-color: currentColor;
+}
+
+/* Cover art links to the buy page. */
+.mapc-cover-link .mapc-slide.is-active {
+	cursor: pointer;
+}
+
+.mapc-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mapc-links a {
+	display: inline-block;
+	padding: 7px 14px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	color: var(--mapc-text);
+	text-decoration: none;
+	font-size: 0.8rem;
+	transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mapc-links a:hover,
+.mapc-links a:focus-visible {
+	border-color: var(--mapc-accent);
+	background: rgba(255, 255, 255, 0.06);
+}
+
+/* External source link (podcast / Spotify / Apple / mixtape.com). */
+.mapc-links .mapc-external {
+	background: var(--mapc-btn-bg, var(--mapc-accent));
+	border-color: transparent;
+	color: var(--mapc-btn-text, var(--mapc-accent-contrast));
+	font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ *
+ * Dots
+ * ------------------------------------------------------------------ */
+
+.mapc-dots {
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 18px;
+	grid-column: 1 / -1;
+}
+
+.mapc-dot {
+	width: 8px;
+	height: 8px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.22);
+	cursor: pointer;
+	transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mapc-dot.is-active {
+	background: var(--mapc-accent);
+	transform: scale(1.25);
+}
+
+/* ------------------------------------------------------------------ *
+ * Responsive
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 780px) {
+	.mapc-player__app {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+@media (max-width: 420px) {
+	.mapc-nav {
+		width: 38px;
+		height: 38px;
+	}
+}
+
+/* Container queries: the player adapts to its own width, so the Visualiser
+   phone preview and narrow sidebars stack exactly like a real phone. */
+@container (max-width: 780px) {
+	.mapc-player__app {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mapc-carousel {
+		padding: 20px 0;
+	}
+
+	.mapc-meta {
+		align-items: center;
+		text-align: center;
+	}
+
+	.mapc-preview {
+		align-self: center;
+	}
+
+	.mapc-controls {
+		justify-content: center;
+	}
+
+	.mapc-buy {
+		align-self: center;
+	}
+
+	.mapc-links {
+		justify-content: center;
+	}
+}
+
+@container (max-width: 420px) {
+	.mapc-nav {
+		width: 38px;
+		height: 38px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mapc-slide,
+	.mapc-nav,
+	.mapc-play,
+	.mapc-cover-play,
+	.mapc-dot {
+		transition: none;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Docked play bar (progress at the bottom of the page)
+ * ------------------------------------------------------------------ */
+
+.mapc-dock {
+	--mapc-accent: #e2378b;
+	--mapc-accent-contrast: #ffffff;
+	--mapc-bg: #101014;
+	--mapc-text: #f5f5f7;
+	--mapc-muted: #a1a1ac;
+
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 99990;
+	padding: 10px 16px;
+	background: rgba(16, 16, 20, 0.97);
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+	backdrop-filter: blur(10px);
+	font-family: var(--mapc-font, inherit);
+	-webkit-font-smoothing: antialiased;
+}
+
+.mapc-dock__inner {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+.mapc-dock__title {
+	flex: 0 1 240px;
+	min-width: 0;
+	color: var(--mapc-text);
+	font-size: 0.85rem;
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.mapc-dock .mapc-controls {
+	flex: 1 1 auto;
+}
+
+.mapc-dock .mapc-sourcebar {
+	flex: 1 1 auto;
+	margin: 0;
+	min-width: 0;
+}
+
+.mapc-dock .mapc-time {
+	color: var(--mapc-muted);
+}
+
+.mapc-dock .mapc-seek {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+body.mapc-has-dock {
+	padding-bottom: 86px;
+}
+
+@media (max-width: 640px) {
+	.mapc-dock__title {
+		display: none;
+	}
+}
