@@ -27,10 +27,13 @@ jobs:
             --exclude '.DS_Store'
           cd build
           zip -r "../music-artist-player-carousel-${version}.zip" music-artist-player-carousel
-          echo "Built music-artist-player-carousel-${version}.zip"
+          cp "../music-artist-player-carousel-${version}.zip" ../music-artist-player-carousel.zip
+          echo "Built music-artist-player-carousel-${version}.zip and music-artist-player-carousel.zip"
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: music-artist-player-carousel-*.zip
+          files: |
+            music-artist-player-carousel-*.zip
+            music-artist-player-carousel.zip
           generate_release_notes: true
